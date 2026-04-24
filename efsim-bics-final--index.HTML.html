@@ -1,0 +1,1368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>EFSIM BICS Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ══════════════════════════════════════
+   DESIGN SYSTEM — Premium Light Blue
+══════════════════════════════════════ */
+:root{
+  /* Blues */
+  --sky-50:  #EFF6FF;
+  --sky-100: #DBEAFE;
+  --sky-200: #BFDBFE;
+  --sky-300: #93C5FD;
+  --sky-400: #60A5FA;
+  --sky-500: #3B82F6;
+  --sky-600: #2563EB;
+  --sky-700: #1D4ED8;
+  --sky-800: #1E3A8A;
+  /* Neutrals */
+  --slate-50:  #F8FAFC;
+  --slate-100: #F1F5F9;
+  --slate-200: #E2E8F0;
+  --slate-400: #94A3B8;
+  --slate-600: #475569;
+  --slate-700: #334155;
+  --slate-800: #1E293B;
+  --slate-900: #0F172A;
+  /* Status */
+  --green-400: #4ADE80;
+  --green-500: #22C55E;
+  --green-600: #16A34A;
+  --green-50:  #F0FDF4;
+  --red-400:   #F87171;
+  --red-500:   #EF4444;
+  --red-50:    #FEF2F2;
+  --gold:      #F59E0B;
+  --gold-light:#FEF3C7;
+  /* Colour coding */
+  --c-red:    #EF4444;
+  --c-blue:   #3B82F6;
+  --c-green:  #22C55E;
+  --c-yellow: #EAB308;
+  --c-white:  #9CA3AF;
+  --c-orange: #F97316;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;overflow:hidden;}
+body{
+  font-family:'DM Sans',sans-serif;
+  background: linear-gradient(160deg, #EFF6FF 0%, #DBEAFE 40%, #EFF6FF 100%);
+  color: var(--slate-800);
+  display:flex;flex-direction:column;align-items:center;
+  min-height:100vh;overflow:hidden;
+  position:relative;
+}
+
+/* ── DECORATIVE BACKGROUND ── */
+body::before{
+  content:'';position:fixed;inset:0;z-index:0;
+  background:
+    radial-gradient(ellipse 60% 40% at 10% 15%, rgba(59,130,246,.12) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 60% at 90% 85%, rgba(147,197,253,.18) 0%, transparent 55%),
+    radial-gradient(ellipse 40% 30% at 50% 50%, rgba(219,234,254,.4) 0%, transparent 70%);
+  pointer-events:none;
+}
+body::after{
+  content:'';position:fixed;inset:0;z-index:0;
+  background-image:
+    radial-gradient(circle, rgba(59,130,246,.06) 1px, transparent 1px);
+  background-size: 32px 32px;
+  pointer-events:none;
+}
+
+/* ── APP WRAPPER ── */
+#app{
+  position:relative;z-index:10;
+  width:100%;max-width:460px;
+  height:100vh;
+  display:flex;flex-direction:column;
+  overflow:hidden;
+}
+
+/* ── SCREENS ── */
+.screen{display:none;flex-direction:column;flex:1;overflow-y:auto;overflow-x:hidden;}
+.screen.active{display:flex;}
+@keyframes slideUp{from{opacity:0;transform:translateY(24px);}to{opacity:1;transform:translateY(0);}}
+@keyframes popIn{from{opacity:0;transform:scale(.88);}to{opacity:1;transform:scale(1);}}
+.anim{animation:slideUp .4s cubic-bezier(.16,1,.3,1) both;}
+.anim-pop{animation:popIn .35s cubic-bezier(.34,1.56,.64,1) both;}
+
+/* ══════════════════════════════════════
+   LANGUAGE BAR
+══════════════════════════════════════ */
+#lang-bar{
+  flex-shrink:0;display:flex;gap:5px;padding:8px 12px;
+  background:rgba(255,255,255,.7);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--sky-200);
+  overflow-x:auto;scrollbar-width:none;
+}
+#lang-bar::-webkit-scrollbar{display:none;}
+.lbtn{
+  flex-shrink:0;padding:4px 11px;border-radius:20px;
+  border:1.5px solid var(--sky-200);
+  background:white;color:var(--slate-600);
+  font-size:11px;font-weight:700;cursor:pointer;transition:all .18s;
+  white-space:nowrap;font-family:'DM Sans',sans-serif;
+}
+.lbtn.on{background:var(--sky-600);border-color:var(--sky-600);color:white;box-shadow:0 2px 8px rgba(37,99,235,.3);}
+
+/* ══════════════════════════════════════
+   CARD COMPONENT
+══════════════════════════════════════ */
+.card{
+  background:rgba(255,255,255,.85);
+  backdrop-filter:blur(16px);
+  border:1px solid rgba(255,255,255,.9);
+  border-radius:20px;
+  box-shadow:0 4px 24px rgba(30,58,138,.08), 0 1px 4px rgba(30,58,138,.06);
+}
+
+/* ══════════════════════════════════════
+   REGISTRATION SCREEN
+══════════════════════════════════════ */
+#reg-screen{padding:0;align-items:stretch;}
+.reg-header{
+  background:linear-gradient(135deg, var(--sky-700), var(--sky-500));
+  padding:28px 24px 24px;
+  display:flex;flex-direction:column;align-items:center;
+  position:relative;overflow:hidden;
+  flex-shrink:0;
+}
+.reg-header::before{
+  content:'';position:absolute;inset:0;
+  background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='white' fill-opacity='0.05'%3E%3Ccircle cx='30' cy='30' r='20'/%3E%3C/g%3E%3C/svg%3E");
+}
+.reg-logo{
+  width:60px;height:60px;border-radius:16px;
+  background:rgba(255,255,255,.2);border:2px solid rgba(255,255,255,.4);
+  display:flex;align-items:center;justify-content:center;
+  font-size:28px;margin-bottom:12px;position:relative;
+}
+.reg-title{
+  font-family:'Outfit',sans-serif;
+  font-size:22px;font-weight:900;color:white;
+  text-align:center;letter-spacing:-.3px;position:relative;
+}
+.reg-title span{color:#BAE6FD;}
+.reg-subtitle{font-size:12px;color:rgba(255,255,255,.75);margin-top:4px;position:relative;text-align:center;}
+
+.reg-body{padding:20px 18px 24px;display:flex;flex-direction:column;gap:14px;flex:1;}
+
+.field-group{display:flex;flex-direction:column;gap:5px;}
+.field-label{
+  font-size:11px;font-weight:700;color:var(--slate-600);
+  letter-spacing:.8px;text-transform:uppercase;
+  display:flex;align-items:center;gap:5px;
+}
+.field-label .req{color:var(--red-500);}
+.field-input{
+  padding:12px 14px;border-radius:12px;
+  border:1.5px solid var(--sky-200);
+  background:white;
+  font-family:'DM Sans',sans-serif;font-size:15px;font-weight:500;
+  color:var(--slate-800);
+  transition:border-color .2s,box-shadow .2s;
+  outline:none;width:100%;
+}
+.field-input:focus{border-color:var(--sky-500);box-shadow:0 0 0 3px rgba(59,130,246,.12);}
+.field-input::placeholder{color:var(--slate-400);}
+.field-select{
+  padding:12px 14px;border-radius:12px;
+  border:1.5px solid var(--sky-200);
+  background:white;
+  font-family:'DM Sans',sans-serif;font-size:15px;font-weight:500;
+  color:var(--slate-800);
+  outline:none;width:100%;
+  appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L6 7L11 1' stroke='%2394A3B8' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 14px center;
+  cursor:pointer;transition:border-color .2s,box-shadow .2s;
+}
+.field-select:focus{border-color:var(--sky-500);box-shadow:0 0 0 3px rgba(59,130,246,.12);}
+
+/* Department radio pills */
+.dept-pills{display:flex;flex-wrap:wrap;gap:7px;}
+.dept-pill{
+  padding:8px 14px;border-radius:20px;
+  border:1.5px solid var(--sky-200);background:white;
+  font-size:13px;font-weight:600;color:var(--slate-600);
+  cursor:pointer;transition:all .18s;
+  font-family:'DM Sans',sans-serif;
+}
+.dept-pill.selected{background:var(--sky-600);border-color:var(--sky-600);color:white;box-shadow:0 2px 8px rgba(37,99,235,.25);}
+
+.btn-register{
+  width:100%;padding:15px;border:none;border-radius:14px;
+  background:linear-gradient(135deg,var(--sky-600),var(--sky-500));
+  color:white;font-family:'Outfit',sans-serif;
+  font-size:17px;font-weight:800;letter-spacing:.3px;
+  cursor:pointer;
+  box-shadow:0 4px 20px rgba(37,99,235,.35);
+  transition:all .18s;margin-top:4px;
+}
+.btn-register:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(37,99,235,.4);}
+.btn-register:active{transform:scale(.98);}
+.btn-register:disabled{opacity:.4;cursor:default;transform:none;}
+
+.field-error{font-size:11px;color:var(--red-500);font-weight:600;display:none;}
+.field-error.on{display:block;}
+
+/* ══════════════════════════════════════
+   COLOUR KEY / SPLASH
+══════════════════════════════════════ */
+#splash-screen{padding:0;align-items:stretch;}
+.splash-header{
+  background:linear-gradient(135deg,var(--sky-700),var(--sky-500));
+  padding:20px 20px 18px;text-align:center;flex-shrink:0;
+}
+.splash-header h1{font-family:'Outfit',sans-serif;font-size:20px;font-weight:900;color:white;letter-spacing:-.2px;}
+.splash-header p{font-size:12px;color:rgba(255,255,255,.75);margin-top:3px;}
+.splash-body{padding:16px;flex:1;}
+.splash-intro{font-size:13px;font-weight:600;color:var(--slate-600);text-align:center;margin-bottom:14px;}
+
+.ck-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px;}
+.ck-card{
+  background:white;border:1.5px solid var(--sky-100);border-radius:14px;
+  padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:8px;
+  box-shadow:0 2px 8px rgba(30,58,138,.06);
+}
+.ck-icons{display:flex;gap:4px;align-items:center;justify-content:center;}
+.ck-name{font-size:10px;font-weight:700;text-align:center;line-height:1.3;color:var(--slate-700);}
+
+.btn-quiz{
+  width:100%;padding:16px;border:none;border-radius:14px;
+  background:linear-gradient(135deg,var(--sky-700),var(--sky-500));
+  color:white;font-family:'Outfit',sans-serif;
+  font-size:18px;font-weight:900;letter-spacing:.3px;
+  cursor:pointer;box-shadow:0 4px 20px rgba(37,99,235,.3);
+  transition:all .18s;margin-bottom:8px;
+}
+.btn-quiz:active{transform:scale(.98);}
+.btn-quiz-sec{
+  background:white;color:var(--sky-600);
+  border:1.5px solid var(--sky-200);
+  font-size:14px;box-shadow:none;
+}
+
+/* ══════════════════════════════════════
+   HUD
+══════════════════════════════════════ */
+#hud{
+  display:none;
+  background:rgba(255,255,255,.9);backdrop-filter:blur(12px);
+  border-bottom:1.5px solid var(--sky-200);
+  padding:10px 16px 8px;
+  flex-direction:row;align-items:center;gap:10px;flex-shrink:0;
+}
+#hud.on{display:flex;}
+.hud-score-wrap{flex:1;}
+.hud-lbl{font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--slate-400);}
+.hud-score{font-family:'Outfit',sans-serif;font-size:24px;font-weight:900;color:var(--sky-700);line-height:1;}
+.hud-lives{display:flex;gap:3px;}
+.heart{font-size:18px;transition:all .2s;}
+.heart.lost{filter:grayscale(1);opacity:.25;transform:scale(.8);}
+.hud-q{font-size:11px;font-weight:600;color:var(--slate-400);}
+.timer-wrap{height:4px;background:var(--sky-100);border-radius:3px;margin-top:6px;overflow:hidden;}
+.timer-bar{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--sky-500),var(--sky-300));transition:width .5s linear,background .5s;}
+.timer-bar.warn{background:linear-gradient(90deg,var(--red-500),#FB923C);}
+
+/* ══════════════════════════════════════
+   QUIZ SCREEN
+══════════════════════════════════════ */
+#quiz-screen{background:transparent;padding:0 0 20px;}
+#q-inner{padding:14px 14px 0;}
+
+.q-pill{
+  display:inline-flex;align-items:center;gap:5px;
+  background:var(--sky-100);border:1px solid var(--sky-200);
+  border-radius:20px;padding:4px 11px;
+  font-size:9px;font-weight:700;letter-spacing:1.5px;
+  color:var(--sky-700);text-transform:uppercase;margin-bottom:8px;
+}
+.q-num{font-size:11px;font-weight:600;color:var(--slate-400);margin-bottom:6px;}
+.q-instruction{
+  font-family:'Outfit',sans-serif;
+  font-size:17px;font-weight:800;line-height:1.35;
+  margin-bottom:14px;text-align:center;
+  color:var(--slate-800);
+}
+
+/* SCENE BOX */
+.scene-box{
+  border-radius:18px;margin-bottom:14px;
+  background:white;border:1.5px solid var(--sky-100);
+  box-shadow:0 4px 20px rgba(30,58,138,.08);
+  display:flex;align-items:center;justify-content:center;
+  padding:20px 16px;min-height:120px;
+  flex-direction:column;gap:10px;position:relative;
+}
+.scene-emoji{font-size:58px;line-height:1;}
+.scene-label{font-size:13px;font-weight:700;color:var(--slate-600);text-align:center;}
+.scene-row{display:flex;gap:16px;align-items:center;flex-wrap:wrap;justify-content:center;}
+.scene-item{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11px;font-weight:700;color:var(--slate-600);text-align:center;}
+.wrong-mark{position:absolute;top:10px;right:12px;font-size:24px;}
+.scene-box.danger{background:#FFF5F5;border-color:#FECACA;}
+.scene-box.safe{background:#F0FDF4;border-color:#BBF7D0;}
+
+/* COLOUR TAP GRID */
+.ctap-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;}
+.ctap{
+  border-radius:14px;padding:12px 6px 10px;
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+  cursor:pointer;transition:transform .15s,box-shadow .15s,border-color .15s;
+  border:2px solid var(--sky-100);background:white;
+  box-shadow:0 2px 8px rgba(30,58,138,.06);
+}
+.ctap:active{transform:scale(.93);}
+.ctap.correct{border-color:var(--green-500)!important;background:var(--green-50);box-shadow:0 0 0 3px rgba(34,197,94,.2);}
+.ctap.wrong{border-color:var(--red-500)!important;background:var(--red-50);box-shadow:0 0 0 3px rgba(239,68,68,.15);}
+.ctap.reveal{border-color:var(--green-400)!important;background:var(--green-50);opacity:.7;}
+.ctap.disabled{pointer-events:none;}
+.ctap-label{font-size:10px;font-weight:800;color:var(--slate-600);}
+
+/* MCQ OPTIONS */
+.opts{display:flex;flex-direction:column;gap:8px;margin-bottom:14px;}
+.opt{
+  display:flex;align-items:center;gap:12px;
+  background:white;border:1.5px solid var(--sky-200);
+  border-radius:12px;padding:12px 14px;
+  cursor:pointer;transition:all .18s;color:var(--slate-700);
+  width:100%;text-align:left;font-family:'DM Sans',sans-serif;
+  font-size:14px;font-weight:600;
+  box-shadow:0 2px 6px rgba(30,58,138,.05);
+}
+.opt-icon{font-size:26px;flex-shrink:0;}
+.opt-txt{flex:1;line-height:1.3;}
+.opt:not(:disabled):hover{background:var(--sky-50);border-color:var(--sky-400);}
+.opt.correct{background:var(--green-50);border-color:var(--green-500)!important;color:var(--green-600);}
+.opt.wrong{background:var(--red-50);border-color:var(--red-500)!important;color:var(--red-500);}
+.opt.reveal{background:var(--green-50);border-color:var(--green-400)!important;}
+.opt:disabled{cursor:default;pointer-events:none;}
+
+/* TRUE FALSE */
+.tf-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;}
+.tf-btn{
+  border-radius:16px;padding:20px 10px;
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+  border:1.5px solid var(--sky-200);cursor:pointer;transition:all .2s;
+  font-size:14px;font-weight:800;color:var(--slate-700);
+  background:white;box-shadow:0 2px 8px rgba(30,58,138,.06);
+}
+.tf-btn:active{transform:scale(.96);}
+.tf-t:hover{background:var(--green-50);border-color:var(--green-400);}
+.tf-f:hover{background:var(--red-50);border-color:var(--red-400);}
+.tf-btn.correct{background:var(--green-50);border-color:var(--green-500);color:var(--green-600);box-shadow:0 0 0 3px rgba(34,197,94,.15);}
+.tf-btn.wrong{background:var(--red-50);border-color:var(--red-500);color:var(--red-500);}
+.tf-btn.reveal{border-color:var(--green-400);background:var(--green-50);}
+.tf-btn:disabled{pointer-events:none;}
+.tf-big{font-size:40px;}
+
+/* FEEDBACK */
+.fb{border-radius:14px;padding:13px 15px;margin-bottom:12px;display:none;animation:slideUp .3s ease both;}
+.fb.on{display:block;}
+.fb.ok{background:var(--green-50);border:1.5px solid var(--green-500);}
+.fb.bad{background:var(--red-50);border:1.5px solid var(--red-500);}
+.fb-head{font-size:15px;font-weight:800;margin-bottom:6px;display:flex;align-items:center;gap:7px;}
+.fb-head.ok{color:var(--green-600);}
+.fb-head.bad{color:var(--red-500);}
+.fb-body{font-size:12px;color:var(--slate-600);line-height:1.6;}
+.fb-scene{display:flex;align-items:center;gap:10px;margin-top:8px;padding:8px 10px;
+  background:rgba(255,255,255,.7);border-radius:10px;flex-wrap:wrap;gap:8px;}
+.fb-scene-item{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--slate-700);}
+
+.btn-next{
+  width:100%;padding:14px;border:none;border-radius:14px;
+  background:linear-gradient(135deg,var(--sky-700),var(--sky-500));
+  color:white;font-family:'Outfit',sans-serif;
+  font-size:16px;font-weight:800;letter-spacing:.3px;
+  cursor:pointer;box-shadow:0 4px 16px rgba(37,99,235,.3);
+  transition:all .18s;display:none;margin-bottom:14px;
+}
+.btn-next.on{display:block;animation:slideUp .3s ease both;}
+.btn-next:active{transform:scale(.97);}
+
+/* ══════════════════════════════════════
+   RESULT SCREEN
+══════════════════════════════════════ */
+#result-screen{align-items:center;padding:24px 18px;gap:0;}
+.r-header{
+  width:100%;background:linear-gradient(135deg,var(--sky-700),var(--sky-500));
+  border-radius:20px;padding:24px;text-align:center;
+  margin-bottom:16px;
+  box-shadow:0 8px 28px rgba(37,99,235,.25);
+  position:relative;overflow:hidden;
+}
+.r-header::before{content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 80% 60% at 50% 100%,rgba(255,255,255,.12) 0%,transparent 60%);}
+.r-medal{font-size:60px;margin-bottom:8px;position:relative;}
+.r-name{font-size:13px;color:rgba(255,255,255,.8);margin-bottom:6px;font-weight:600;}
+.r-title{font-family:'Outfit',sans-serif;font-size:24px;font-weight:900;color:white;position:relative;}
+.r-sub{font-size:12px;color:rgba(255,255,255,.75);margin-top:4px;position:relative;}
+
+/* Score ring */
+.score-wrap{display:flex;align-items:center;gap:16px;width:100%;margin-bottom:14px;}
+.score-ring{
+  width:110px;height:110px;border-radius:50%;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  position:relative;
+  background:conic-gradient(var(--sky-500) var(--pct,0%),var(--sky-100) 0%);
+  box-shadow:0 4px 20px rgba(37,99,235,.2);
+}
+.score-ring::before{content:'';width:82px;height:82px;border-radius:50%;
+  background:white;position:absolute;}
+.score-inner{position:relative;z-index:1;text-align:center;}
+.score-num{font-family:'Outfit',sans-serif;font-size:22px;font-weight:900;color:var(--sky-700);line-height:1;}
+.score-den{font-size:11px;color:var(--slate-400);font-weight:600;}
+.score-info{flex:1;}
+.score-info h3{font-family:'Outfit',sans-serif;font-size:16px;font-weight:800;color:var(--slate-800);}
+.score-info p{font-size:12px;color:var(--slate-500);margin-top:3px;line-height:1.5;}
+.pass-badge{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:5px 12px;border-radius:20px;
+  font-size:12px;font-weight:800;margin-top:6px;
+}
+.pass-badge.pass{background:var(--green-50);color:var(--green-600);border:1.5px solid var(--green-400);}
+.pass-badge.fail{background:var(--red-50);color:var(--red-500);border:1.5px solid var(--red-400);}
+
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;margin-bottom:14px;}
+.stat-b{background:white;border-radius:12px;padding:11px 8px;text-align:center;
+  border:1.5px solid var(--sky-100);box-shadow:0 2px 6px rgba(30,58,138,.05);}
+.stat-v{font-family:'Outfit',sans-serif;font-size:22px;font-weight:900;color:var(--sky-700);}
+.stat-l{font-size:9px;font-weight:700;color:var(--slate-400);letter-spacing:.8px;text-transform:uppercase;margin-top:2px;}
+
+/* User detail card */
+.user-card{
+  width:100%;background:white;border-radius:14px;
+  border:1.5px solid var(--sky-100);padding:12px 14px;
+  display:flex;flex-direction:column;gap:5px;
+  margin-bottom:14px;box-shadow:0 2px 6px rgba(30,58,138,.05);
+}
+.user-row{display:flex;align-items:center;gap:8px;font-size:12px;}
+.user-row .lbl{color:var(--slate-400);font-weight:600;min-width:70px;}
+.user-row .val{color:var(--slate-700);font-weight:700;}
+
+.rev-title{font-size:10px;font-weight:700;color:var(--slate-400);letter-spacing:1px;margin-bottom:8px;text-transform:uppercase;width:100%;}
+.rev-list{width:100%;display:flex;flex-direction:column;gap:6px;margin-bottom:16px;}
+.rev-item{display:flex;align-items:flex-start;gap:9px;background:white;
+  border-radius:10px;padding:10px 12px;font-size:12px;line-height:1.5;
+  border:1px solid var(--sky-100);color:var(--slate-600);}
+.rev-icon{font-size:15px;flex-shrink:0;margin-top:1px;}
+
+/* Google Sheets submit status */
+.submit-status{
+  width:100%;padding:12px 14px;border-radius:12px;
+  font-size:12px;font-weight:600;text-align:center;
+  margin-bottom:12px;display:none;
+}
+.submit-status.on{display:block;}
+.submit-status.sending{background:var(--sky-50);color:var(--sky-700);border:1px solid var(--sky-200);}
+.submit-status.sent{background:var(--green-50);color:var(--green-600);border:1px solid var(--green-400);}
+.submit-status.error{background:var(--red-50);color:var(--red-500);border:1px solid var(--red-400);}
+
+.btn-action{
+  width:100%;padding:14px;border:none;border-radius:14px;
+  background:linear-gradient(135deg,var(--sky-700),var(--sky-500));
+  color:white;font-family:'Outfit',sans-serif;
+  font-size:16px;font-weight:800;
+  cursor:pointer;box-shadow:0 4px 16px rgba(37,99,235,.25);
+  transition:all .18s;margin-bottom:8px;
+}
+.btn-action.sec{background:white;color:var(--sky-600);border:1.5px solid var(--sky-200);box-shadow:none;font-size:14px;padding:12px;}
+.btn-action:active{transform:scale(.98);}
+
+/* ══════════════════════════════════════
+   TOAST & STREAK
+══════════════════════════════════════ */
+.toast{
+  position:fixed;top:14px;left:50%;transform:translateX(-50%) translateY(-60px);
+  background:var(--slate-800);color:white;
+  font-weight:700;font-size:14px;padding:10px 20px;border-radius:30px;
+  z-index:999;transition:transform .35s cubic-bezier(.34,1.56,.64,1);
+  white-space:nowrap;pointer-events:none;box-shadow:0 6px 20px rgba(0,0,0,.2);
+}
+.toast.on{transform:translateX(-50%) translateY(0);}
+.toast.good{background:var(--green-500);}
+.toast.bad{background:var(--red-500);}
+.toast.time{background:var(--gold);}
+.streak-badge{
+  position:fixed;top:50%;left:50%;
+  transform:translate(-50%,-50%) scale(0);
+  background:linear-gradient(135deg,var(--gold),#F97316);color:white;
+  font-size:18px;font-weight:900;padding:16px 28px;border-radius:20px;
+  z-index:998;pointer-events:none;text-align:center;
+  box-shadow:0 10px 40px rgba(245,158,11,.4);
+  transition:transform .35s cubic-bezier(.34,1.56,.64,1);
+}
+.streak-badge.on{transform:translate(-50%,-50%) scale(1);}
+
+::-webkit-scrollbar{width:3px;}
+::-webkit-scrollbar-thumb{background:var(--sky-200);border-radius:2px;}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- ══════════════════════════════════════
+  LANGUAGE BAR
+══════════════════════════════════════ -->
+<div id="lang-bar">
+  <button class="lbtn on"  onclick="setLang('en')">🇬🇧 English</button>
+  <button class="lbtn"     onclick="setLang('ur')">🇵🇰 اردو</button>
+  <button class="lbtn"     onclick="setLang('hi')">🇮🇳 हिंदी</button>
+  <button class="lbtn"     onclick="setLang('ne')">🇳🇵 नेपाली</button>
+  <button class="lbtn"     onclick="setLang('bn')">🇧🇩 বাংলা</button>
+</div>
+
+<!-- ══════════════════════════════════════
+  SCREEN 1 — REGISTRATION
+══════════════════════════════════════ -->
+<div class="screen active" id="reg-screen">
+  <div class="reg-header">
+    <div class="reg-logo">🧹</div>
+    <div class="reg-title">EFSIM <span>· BICS</span></div>
+    <div class="reg-subtitle" id="reg-sub">Colour Coding Hygiene Quiz</div>
+  </div>
+  <div class="reg-body">
+
+    <div class="field-group">
+      <div class="field-label" id="lbl-name">👤 Full Name <span class="req">*</span></div>
+      <input class="field-input" id="inp-name" type="text" placeholder="Enter your full name" autocomplete="name">
+      <div class="field-error" id="err-name">Please enter your name</div>
+    </div>
+
+    <div class="field-group">
+      <div class="field-label" id="lbl-id">🪪 EFSIM ID <span class="req">*</span></div>
+      <input class="field-input" id="inp-id" type="text" placeholder="e.g. EFS-00123" autocomplete="off">
+      <div class="field-error" id="err-id">Please enter your EFSIM ID</div>
+    </div>
+
+    <div class="field-group">
+      <div class="field-label" id="lbl-dept">🏗️ Department <span class="req">*</span></div>
+      <div class="dept-pills" id="dept-pills">
+        <button class="dept-pill" onclick="selectDept(this,'Soft Service')">🧹 Soft Service</button>
+        <button class="dept-pill" onclick="selectDept(this,'Hard Service')">🔧 Hard Service</button>
+        <button class="dept-pill" onclick="selectDept(this,'Other')">➕ Other</button>
+      </div>
+      <div class="field-error" id="err-dept">Please select a department</div>
+    </div>
+
+    <div class="field-group">
+      <div class="field-label" id="lbl-proj">📍 Project / Location <span class="req">*</span></div>
+      <input class="field-input" id="inp-proj" type="text" placeholder="e.g. Neom, KSA..." autocomplete="off">
+      <div class="field-error" id="err-proj">Please enter your project</div>
+    </div>
+
+    <button class="btn-register" id="btn-register" onclick="submitReg()">
+      <span id="btn-reg-txt">Start Quiz →</span>
+    </button>
+
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+  SCREEN 2 — COLOUR KEY / SPLASH
+══════════════════════════════════════ -->
+<div class="screen" id="splash-screen">
+  <div class="splash-header">
+    <h1 id="splash-h1">🎨 BICS Colour Guide</h1>
+    <p id="splash-p">Learn these before you start</p>
+  </div>
+  <div class="splash-body">
+    <div class="splash-intro" id="splash-intro">Each colour = one zone. Never mix!</div>
+
+    <div class="ck-grid" id="ck-grid">
+      <!-- injected by JS -->
+    </div>
+
+    <button class="btn-quiz" id="btn-play" onclick="startGame()">▶ START QUIZ</button>
+    <button class="btn-quiz btn-quiz-sec" id="btn-prac" onclick="startGame(true)">📖 Practice (No Timer)</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+  HUD
+══════════════════════════════════════ -->
+<div id="hud">
+  <div class="hud-score-wrap">
+    <div class="hud-lbl" id="hud-lbl">SCORE</div>
+    <div class="hud-score" id="hud-score">0</div>
+    <div class="timer-wrap"><div class="timer-bar" id="timer-bar"></div></div>
+  </div>
+  <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
+    <div class="hud-lives" id="hud-lives"></div>
+    <div class="hud-q" id="hud-q">Q 1 / 10</div>
+    <div style="font-size:11px;color:var(--gold);font-weight:700" id="hud-streak"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+  QUIZ SCREEN
+══════════════════════════════════════ -->
+<div class="screen" id="quiz-screen">
+  <div id="q-inner"></div>
+</div>
+
+<!-- ══════════════════════════════════════
+  RESULT SCREEN
+══════════════════════════════════════ -->
+<div class="screen" id="result-screen">
+  <div class="r-header">
+    <div class="r-medal" id="r-medal">🏆</div>
+    <div class="r-name" id="r-name-display"></div>
+    <div class="r-title" id="r-title">Quiz Complete!</div>
+    <div class="r-sub" id="r-sub-txt"></div>
+  </div>
+
+  <div class="score-wrap">
+    <div class="score-ring" id="r-ring" style="--pct:0%">
+      <div class="score-inner">
+        <div class="score-num" id="r-score-num">0</div>
+        <div class="score-den" id="r-score-den">/ 10</div>
+      </div>
+    </div>
+    <div class="score-info">
+      <h3 id="r-score-label">Your Score</h3>
+      <p id="r-score-desc"></p>
+      <div class="pass-badge" id="r-pass-badge"></div>
+    </div>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-b"><div class="stat-v" id="r-c">0</div><div class="stat-l" id="r-lc">✅ Right</div></div>
+    <div class="stat-b"><div class="stat-v" id="r-t">0</div><div class="stat-l" id="r-lt">Total</div></div>
+    <div class="stat-b"><div class="stat-v" id="r-p">0</div><div class="stat-l" id="r-lp">⭐ Pts</div></div>
+  </div>
+
+  <div class="user-card" id="r-user-card"></div>
+
+  <div class="submit-status" id="submit-status"></div>
+
+  <div class="rev-title" id="r-rev-lbl">REVIEW</div>
+  <div class="rev-list" id="r-review"></div>
+
+  <button class="btn-action" id="btn-again" onclick="restartGame()">🔄 Try Again</button>
+  <button class="btn-action sec" id="btn-home" onclick="goHome()">🏠 Home</button>
+</div>
+
+</div><!-- #app -->
+<div class="toast" id="toast"></div>
+<div class="streak-badge" id="streak-badge"></div>
+
+<script>
+// ══════════════════════════════════════════════════════════
+//  ⚙️  GOOGLE SHEETS INTEGRATION
+//  Replace SHEET_URL with your Google Apps Script Web App URL
+// ══════════════════════════════════════════════════════════
+const SHEET_URL = 'YOUR_GOOGLE_APPS_SCRIPT_URL_HERE';
+// How to set up:
+// 1. Go to script.google.com
+// 2. Paste the Apps Script code (provided in the README below)
+// 3. Deploy as Web App → Anyone can access
+// 4. Copy the URL and replace YOUR_GOOGLE_APPS_SCRIPT_URL_HERE above
+
+async function submitToSheets(data){
+  if(SHEET_URL === 'YOUR_GOOGLE_APPS_SCRIPT_URL_HERE') return false;
+  try{
+    await fetch(SHEET_URL, {
+      method:'POST', mode:'no-cors',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify(data)
+    });
+    return true;
+  } catch(e){ return false; }
+}
+
+// ══════════════════════════════════════════════════════════
+//  TRANSLATIONS
+// ══════════════════════════════════════════════════════════
+const T = {
+  en:{
+    reg_sub:'Colour Coding Hygiene Quiz',
+    lbl_name:'👤 Full Name', lbl_id:'🪪 EFSIM ID',
+    lbl_dept:'🏗️ Department', lbl_proj:'📍 Project / Location',
+    start_btn:'Start Quiz →',
+    pick:'Which colour? 👇', safeornot:'Safe ✅ or Not Safe ❌ ?', okwrong:'OK ✅ or WRONG ❌ ?',
+    safe:'✅ SAFE', notsafe:'❌ NOT SAFE', ok:'✅ OK', wrong:'❌ WRONG',
+    next:'Next →', results:'See Results 🏆',
+    again:'🔄 Try Again', home:'🏠 Home',
+    score:'SCORE', review:'REVIEW', right:'✅ Right', total:'Total', pts:'⭐ Pts',
+    c_toast:'✅ Correct!', w_toast:'❌ Wrong!', t_toast:'⏰ Time up!',
+    streak:'🔥 STREAK!', bonus:'bonus',
+    pass:'✅ PASS', fail:'❌ FAIL',
+    pass_desc:'7 or more correct = Pass',
+    splash_h:'🎨 BICS Colour Guide', splash_p:'Learn these before you start', splash_intro:'Each colour = one zone. Never mix!',
+    zones:{red:'🔴 RED\n🚽 WC/Toilets', blue:'🔵 BLUE\n🏢 Offices', green:'🟢 GREEN\n🍽️ Food Area',
+           yellow:'🟡 YELLOW\n🏥 Clinical', white:'⚪ WHITE\n🧼 Food Prep', orange:'🟠 ORANGE\n🍺 Bar/Leisure'},
+    medals:[['🏆','Expert!','Outstanding BICS knowledge.'],['🥇','Great!','Strong score — well done.'],['🥈','Good','Review the wrong answers.'],['🥉','Keep going','Study the colour chart again.']],
+    sending:'⏳ Saving your results...', sent:'✅ Results saved to system!', error:'⚠️ Saved locally. Will sync later.',
+    score_label:'Your Score', time_lbl:'Time', dept_lbl:'Department', proj_lbl:'Project',
+  },
+  ur:{
+    reg_sub:'رنگ کوڈ حفظانِ صحت کوئز',
+    lbl_name:'👤 پورا نام', lbl_id:'🪪 EFSIM آئی ڈی',
+    lbl_dept:'🏗️ شعبہ', lbl_proj:'📍 پراجیکٹ',
+    start_btn:'کوئز شروع کریں ←',
+    pick:'صحیح رنگ؟ 👇', safeornot:'محفوظ ✅ یا غیر محفوظ ❌', okwrong:'درست ✅ یا غلط ❌',
+    safe:'✅ محفوظ', notsafe:'❌ غیر محفوظ', ok:'✅ درست', wrong:'❌ غلط',
+    next:'اگلا ←', results:'نتائج 🏆',
+    again:'🔄 دوبارہ', home:'🏠 گھر',
+    score:'سکور', review:'جائزہ', right:'✅ درست', total:'کل', pts:'⭐ پوائنٹ',
+    c_toast:'✅ صحیح!', w_toast:'❌ غلط!', t_toast:'⏰ وقت ختم!',
+    streak:'🔥 سلسلہ!', bonus:'بونس',
+    pass:'✅ پاس', fail:'❌ فیل',
+    pass_desc:'7 یا زیادہ = پاس',
+    splash_h:'🎨 BICS رنگ گائیڈ', splash_p:'شروع سے پہلے یاد کریں', splash_intro:'ہر رنگ = ایک علاقہ۔',
+    zones:{red:'🔴 سرخ\n🚽 ٹوائلٹ', blue:'🔵 نیلا\n🏢 دفتر', green:'🟢 سبز\n🍽️ کھانا',
+           yellow:'🟡 پیلا\n🏥 طبی', white:'⚪ سفید\n🧼 فوڈ پریپ', orange:'🟠 نارنجی\n🍺 بار'},
+    medals:[['🏆','ماہر!','بہترین علم۔'],['🥇','شاندار!','بہت اچھا۔'],['🥈','ٹھیک','غلطیاں دیکھیں۔'],['🥉','مشق کریں','رنگ چارٹ دیکھیں۔']],
+    sending:'⏳ نتائج محفوظ ہو رہے ہیں...', sent:'✅ محفوظ ہو گئے!', error:'⚠️ بعد میں بھیجا جائے گا۔',
+    score_label:'آپ کا سکور', time_lbl:'وقت', dept_lbl:'شعبہ', proj_lbl:'پراجیکٹ',
+  },
+  hi:{
+    reg_sub:'रंग कोड स्वच्छता प्रश्नोत्तरी',
+    lbl_name:'👤 पूरा नाम', lbl_id:'🪪 EFSIM आईडी',
+    lbl_dept:'🏗️ विभाग', lbl_proj:'📍 प्रोजेक्ट',
+    start_btn:'क्विज़ शुरू करें →',
+    pick:'सही रंग? 👇', safeornot:'सुरक्षित ✅ या असुरक्षित ❌?', okwrong:'सही ✅ या गलत ❌?',
+    safe:'✅ सुरक्षित', notsafe:'❌ असुरक्षित', ok:'✅ सही', wrong:'❌ गलत',
+    next:'अगला →', results:'परिणाम 🏆',
+    again:'🔄 फिर से', home:'🏠 होम',
+    score:'स्कोर', review:'समीक्षा', right:'✅ सही', total:'कुल', pts:'⭐ अंक',
+    c_toast:'✅ सही!', w_toast:'❌ गलत!', t_toast:'⏰ समय खत्म!',
+    streak:'🔥 स्ट्रीक!', bonus:'बोनस',
+    pass:'✅ पास', fail:'❌ फेल',
+    pass_desc:'7 या अधिक = पास',
+    splash_h:'🎨 BICS रंग गाइड', splash_p:'शुरू करने से पहले सीखें', splash_intro:'हर रंग = एक क्षेत्र।',
+    zones:{red:'🔴 लाल\n🚽 शौचालय', blue:'🔵 नीला\n🏢 कार्यालय', green:'🟢 हरा\n🍽️ खाना',
+           yellow:'🟡 पीला\n🏥 क्लिनिकल', white:'⚪ सफ़ेद\n🧼 फूड प्रेप', orange:'🟠 नारंगी\n🍺 बार'},
+    medals:[['🏆','विशेषज्ञ!','शानदार ज्ञान।'],['🥇','बढ़िया!','अच्छा स्कोर।'],['🥈','ठीक है','गलतियाँ देखें।'],['🥉','अभ्यास करें','रंग चार्ट पढ़ें।']],
+    sending:'⏳ परिणाम सहेजे जा रहे हैं...', sent:'✅ सहेजा गया!', error:'⚠️ बाद में सिंक होगा।',
+    score_label:'आपका स्कोर', time_lbl:'समय', dept_lbl:'विभाग', proj_lbl:'प्रोजेक्ट',
+  },
+  ne:{
+    reg_sub:'रङ कोड सरसफाई क्विज',
+    lbl_name:'👤 पूरा नाम', lbl_id:'🪪 EFSIM आईडी',
+    lbl_dept:'🏗️ विभाग', lbl_proj:'📍 परियोजना',
+    start_btn:'क्विज सुरु गर्नुस् →',
+    pick:'सही रङ? 👇', safeornot:'सुरक्षित ✅ वा असुरक्षित ❌?', okwrong:'सही ✅ वा गलत ❌?',
+    safe:'✅ सुरक्षित', notsafe:'❌ असुरक्षित', ok:'✅ सही', wrong:'❌ गलत',
+    next:'अर्को →', results:'नतिजा 🏆',
+    again:'🔄 फेरि', home:'🏠 होम',
+    score:'स्कोर', review:'समीक्षा', right:'✅ सही', total:'जम्मा', pts:'⭐ अंक',
+    c_toast:'✅ सही!', w_toast:'❌ गलत!', t_toast:'⏰ समय सकियो!',
+    streak:'🔥 स्ट्रीक!', bonus:'बोनस',
+    pass:'✅ पास', fail:'❌ फेल',
+    pass_desc:'7 वा बढी = पास',
+    splash_h:'🎨 BICS रङ गाइड', splash_p:'सुरु गर्नु अघि सिक्नुस्', splash_intro:'हर रङ = एक क्षेत्र।',
+    zones:{red:'🔴 रातो\n🚽 शौचालय', blue:'🔵 नीलो\n🏢 कार्यालय', green:'🟢 हरियो\n🍽️ खाना',
+           yellow:'🟡 पहेँलो\n🏥 क्लिनिकल', white:'⚪ सेतो\n🧼 फूड प्रेप', orange:'🟠 सुन्तला\n🍺 बार'},
+    medals:[['🏆','विशेषज्ञ!','उत्कृष्ट ज्ञान।'],['🥇','राम्रो!','राम्रो स्कोर।'],['🥈','ठीकै छ','गल्तीहरू हेर्नुस्।'],['🥉','अभ्यास गर्नुस्','रङ चार्ट पढ्नुस्।']],
+    sending:'⏳ नतिजा सुरक्षित...', sent:'✅ सुरक्षित भयो!', error:'⚠️ पछि सिंक हुनेछ।',
+    score_label:'तपाईंको स्कोर', time_lbl:'समय', dept_lbl:'विभाग', proj_lbl:'परियोजना',
+  },
+  bn:{
+    reg_sub:'রঙ কোড স্বাস্থ্যবিধি কুইজ',
+    lbl_name:'👤 পুরো নাম', lbl_id:'🪪 EFSIM আইডি',
+    lbl_dept:'🏗️ বিভাগ', lbl_proj:'📍 প্রকল্প',
+    start_btn:'কুইজ শুরু করুন →',
+    pick:'সঠিক রঙ? 👇', safeornot:'নিরাপদ ✅ নাকি বিপজ্জনক ❌?', okwrong:'সঠিক ✅ নাকি ভুল ❌?',
+    safe:'✅ নিরাপদ', notsafe:'❌ বিপজ্জনক', ok:'✅ সঠিক', wrong:'❌ ভুল',
+    next:'পরবর্তী →', results:'ফলাফল 🏆',
+    again:'🔄 আবার', home:'🏠 হোম',
+    score:'স্কোর', review:'পর্যালোচনা', right:'✅ সঠিক', total:'মোট', pts:'⭐ পয়েন্ট',
+    c_toast:'✅ সঠিক!', w_toast:'❌ ভুল!', t_toast:'⏰ সময় শেষ!',
+    streak:'🔥 স্ট্রীক!', bonus:'বোনাস',
+    pass:'✅ পাস', fail:'❌ ফেল',
+    pass_desc:'৭ বা তার বেশি = পাস',
+    splash_h:'🎨 BICS রঙ গাইড', splash_p:'শুরু করার আগে শিখুন', splash_intro:'প্রতিটি রঙ = একটি এলাকা।',
+    zones:{red:'🔴 লাল\n🚽 টয়লেট', blue:'🔵 নীল\n🏢 অফিস', green:'🟢 সবুজ\n🍽️ খাবার',
+           yellow:'🟡 হলুদ\n🏥 ক্লিনিকাল', white:'⚪ সাদা\n🧼 ফুড প্রেপ', orange:'🟠 কমলা\n🍺 বার'},
+    medals:[['🏆','বিশেষজ্ঞ!','অসাধারণ জ্ঞান।'],['🥇','দারুণ!','ভালো স্কোর।'],['🥈','ঠিক আছে','ভুল উত্তর দেখুন।'],['🥉','অনুশীলন করুন','রঙ চার্ট পড়ুন।']],
+    sending:'⏳ ফলাফল সংরক্ষণ...', sent:'✅ সংরক্ষিত!', error:'⚠️ পরে সিঙ্ক হবে।',
+    score_label:'আপনার স্কোর', time_lbl:'সময়', dept_lbl:'বিভাগ', proj_lbl:'প্রকল্প',
+  },
+};
+let LANG = 'en';
+function t(k){ return T[LANG][k] || T.en[k] || k; }
+
+// ── REGISTRATION ──
+let USER = {name:'', id:'', dept:'', proj:''};
+let selectedDept = '';
+
+function selectDept(el, val){
+  document.querySelectorAll('.dept-pill').forEach(p=>p.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedDept = val;
+}
+function submitReg(){
+  const name = document.getElementById('inp-name').value.trim();
+  const id   = document.getElementById('inp-id').value.trim();
+  const proj = document.getElementById('inp-proj').value.trim();
+  let ok = true;
+  document.querySelectorAll('.field-error').forEach(e=>e.classList.remove('on'));
+  if(!name){ document.getElementById('err-name').classList.add('on'); ok=false; }
+  if(!id)  { document.getElementById('err-id').classList.add('on');   ok=false; }
+  if(!selectedDept){ document.getElementById('err-dept').classList.add('on'); ok=false; }
+  if(!proj){ document.getElementById('err-proj').classList.add('on'); ok=false; }
+  if(!ok) return;
+  USER = {name, id, dept:selectedDept, proj};
+  buildColourKey();
+  updateSplashText();
+  showScreen('splash-screen');
+}
+
+function setLang(l){
+  LANG = l;
+  document.querySelectorAll('.lbtn').forEach(b=>{
+    b.classList.toggle('on', b.getAttribute('onclick').includes(`'${l}'`));
+  });
+  // update reg screen
+  document.getElementById('reg-sub').textContent = t('reg_sub');
+  document.getElementById('lbl-name').innerHTML = t('lbl_name')+' <span class="req">*</span>';
+  document.getElementById('lbl-id').innerHTML   = t('lbl_id')  +' <span class="req">*</span>';
+  document.getElementById('lbl-dept').innerHTML = t('lbl_dept')+' <span class="req">*</span>';
+  document.getElementById('lbl-proj').innerHTML = t('lbl_proj')+' <span class="req">*</span>';
+  document.getElementById('btn-reg-txt').textContent = t('start_btn');
+  updateSplashText();
+}
+function updateSplashText(){
+  const h=document.getElementById('splash-h1'); if(h) h.textContent=t('splash_h');
+  const p=document.getElementById('splash-p');  if(p) p.textContent=t('splash_p');
+  const si=document.getElementById('splash-intro'); if(si) si.textContent=t('splash_intro');
+  const bp=document.getElementById('btn-play');  if(bp) bp.textContent='▶ '+t('start_btn');
+  const bpr=document.getElementById('btn-prac'); if(bpr) bpr.textContent='📖 No Timer';
+}
+
+// ══════════════════════════════════════════════════════════
+//  SVG ICONS — bucket & duster/cloth with COLOUR on object
+// ══════════════════════════════════════════════════════════
+function svgBucket(col, size=40){
+  // White background circle, coloured bucket on top
+  const shade = shadeCol(col,.7);
+  return `<svg width="${size}" height="${size}" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <!-- white circle bg -->
+    <circle cx="24" cy="24" r="22" fill="white" stroke="#E2E8F0" stroke-width="1.5"/>
+    <!-- handle arc -->
+    <path d="M16 22 Q24 14 32 22" stroke="${col}" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <!-- bucket body -->
+    <path d="M14 24 L17 37 Q24 40 31 37 L34 24 Z" fill="${col}"/>
+    <!-- bucket shine -->
+    <path d="M18 26 L18.5 35" stroke="white" stroke-width="1.5" opacity="0.4" stroke-linecap="round"/>
+    <!-- top rim -->
+    <rect x="13.5" y="22.5" width="21" height="3" rx="1.5" fill="${shade}"/>
+    <!-- waterline -->
+    <path d="M15 29 Q19 27 24 29 Q29 31 33 29" stroke="white" stroke-width="1" opacity="0.25" fill="none"/>
+  </svg>`;
+}
+
+function svgDuster(col, size=40){
+  // Cloth / duster icon — coloured, no background circle
+  const shade = shadeCol(col,.75);
+  return `<svg width="${size}" height="${size}" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <!-- white circle bg -->
+    <circle cx="24" cy="24" r="22" fill="white" stroke="#E2E8F0" stroke-width="1.5"/>
+    <!-- cloth body -->
+    <rect x="10" y="17" width="28" height="15" rx="5" fill="${col}"/>
+    <!-- wavy bottom fringe -->
+    <path d="M10 29 Q13 34 16 29 Q19 24 22 29 Q25 34 28 29 Q31 24 34 29 Q37 34 38 29 L38 32 Q35 37 32 32 Q29 27 26 32 Q23 37 20 32 Q17 27 14 32 Q11 37 10 32 Z" fill="${shade}"/>
+    <!-- fold lines -->
+    <line x1="18" y1="19" x2="18" y2="29" stroke="white" stroke-width="1" opacity="0.3"/>
+    <line x1="24" y1="19" x2="24" y2="29" stroke="white" stroke-width="1" opacity="0.3"/>
+    <line x1="30" y1="19" x2="30" y2="29" stroke="white" stroke-width="1" opacity="0.3"/>
+    <!-- shine highlight -->
+    <rect x="12" y="19" width="7" height="3" rx="1.5" fill="white" opacity="0.25"/>
+  </svg>`;
+}
+
+function svgMop(col, size=40){
+  const shade = shadeCol(col,.75);
+  return `<svg width="${size}" height="${size}" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="24" cy="24" r="22" fill="white" stroke="#E2E8F0" stroke-width="1.5"/>
+    <!-- handle -->
+    <line x1="24" y1="10" x2="24" y2="30" stroke="${shade}" stroke-width="3" stroke-linecap="round"/>
+    <!-- mop head strands -->
+    <path d="M14 30 Q17 38 20 30" stroke="${col}" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <path d="M19 30 Q22 39 25 30" stroke="${col}" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <path d="M24 30 Q27 38 30 30" stroke="${col}" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <path d="M29 30 Q32 37 34 30" stroke="${col}" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <!-- connector band -->
+    <rect x="13" y="28" width="22" height="4" rx="2" fill="${shade}"/>
+  </svg>`;
+}
+
+function shadeCol(hex, factor){
+  // darken hex colour
+  let c = hex.replace('#','');
+  if(c.length===3) c=c.split('').map(x=>x+x).join('');
+  const r=Math.floor(parseInt(c.slice(0,2),16)*factor);
+  const g=Math.floor(parseInt(c.slice(2,4),16)*factor);
+  const b=Math.floor(parseInt(c.slice(4,6),16)*factor);
+  return `rgb(${r},${g},${b})`;
+}
+
+// ══════════════════════════════════════════════════════════
+//  COLOUR CONFIG
+// ══════════════════════════════════════════════════════════
+const COLOURS = [
+  {key:'red',    hex:'#EF4444', label:'RED',    icon:'🔴'},
+  {key:'blue',   hex:'#3B82F6', label:'BLUE',   icon:'🔵'},
+  {key:'green',  hex:'#22C55E', label:'GREEN',  icon:'🟢'},
+  {key:'yellow', hex:'#EAB308', label:'YELLOW', icon:'🟡'},
+  {key:'white',  hex:'#9CA3AF', label:'WHITE',  icon:'⚪'},
+  {key:'orange', hex:'#F97316', label:'ORANGE', icon:'🟠'},
+];
+function getCol(k){ return COLOURS.find(c=>c.key===k); }
+
+function buildColourKey(){
+  const grid = document.getElementById('ck-grid');
+  if(!grid) return;
+  const zones = t('zones');
+  grid.innerHTML = COLOURS.map(c=>{
+    const lines = (zones[c.key]||c.label).split('\n');
+    return `<div class="ck-card">
+      <div class="ck-icons">${svgBucket(c.hex,32)}${svgDuster(c.hex,32)}</div>
+      <div class="ck-name">${lines.map(l=>`<span>${l}</span>`).join('<br>')}</div>
+    </div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════════════════════
+//  QUESTION BANK
+// ══════════════════════════════════════════════════════════
+const QUESTIONS = [
+  // ─ COLOUR TAP ─
+  {type:'colourtap', scene:{emoji:'🚽',label:'WC / Toilet',bg:''},
+   instrKey:'pick', answer:'red',
+   explain:{ok:'🔴 RED = 🚽 WC / Toilets only',bad:'🚽 WC = RED only!',
+     vis:[{col:'#EF4444',eq:'bucket',txt:'RED bucket → 🚽 WC'},{col:'#EF4444',eq:'duster',txt:'RED cloth → 🚽 WC'}]}},
+
+  {type:'colourtap', scene:{emoji:'🍽️🥗',label:'Dining / Restaurant',bg:''},
+   instrKey:'pick', answer:'green',
+   explain:{ok:'🟢 GREEN = 🍽️ Food service area',bad:'🍽️ Food service = GREEN!',
+     vis:[{col:'#22C55E',eq:'bucket',txt:'GREEN → 🍽️ Dining'},{col:'#22C55E',eq:'duster',txt:'GREEN cloth → 🍽️'}]}},
+
+  {type:'colourtap', scene:{emoji:'🏢🖥️',label:'Office / Corridor',bg:''},
+   instrKey:'pick', answer:'blue',
+   explain:{ok:'🔵 BLUE = 🏢 Office & corridors',bad:'🏢 Office = BLUE!',
+     vis:[{col:'#3B82F6',eq:'bucket',txt:'BLUE → 🏢 Office'},{col:'#3B82F6',eq:'mop',txt:'BLUE mop → 🏢'}]}},
+
+  {type:'colourtap', scene:{emoji:'🔪🥦',label:'Food Prep / Kitchen',bg:''},
+   instrKey:'pick', answer:'white',
+   explain:{ok:'⚪ WHITE = 🔪 Food prep surfaces',bad:'🔪 Food Prep = WHITE!',
+     vis:[{col:'#9CA3AF',eq:'duster',txt:'WHITE cloth → 🔪 Prep'}]}},
+
+  {type:'colourtap', scene:{emoji:'🏥💉',label:'Clinical / Isolation Room',bg:''},
+   instrKey:'pick', answer:'yellow',
+   explain:{ok:'🟡 YELLOW = 🏥 Clinical areas',bad:'🏥 Clinical = YELLOW!',
+     vis:[{col:'#EAB308',eq:'bucket',txt:'YELLOW → 🏥 Clinical'},{col:'#EAB308',eq:'mop',txt:'YELLOW mop → 🏥'}]}},
+
+  {type:'colourtap', scene:{emoji:'🍺🎱',label:'Bar / Leisure Area',bg:''},
+   instrKey:'pick', answer:'orange',
+   explain:{ok:'🟠 ORANGE = 🍺 Bar & leisure',bad:'🍺 Bar = ORANGE!',
+     vis:[{col:'#F97316',eq:'bucket',txt:'ORANGE → 🍺 Bar'},{col:'#F97316',eq:'duster',txt:'ORANGE cloth → 🍺'}]}},
+
+  {type:'colourtap', scene:{emoji:'🚿🧴',label:'Wash Hand Basin',bg:''},
+   instrKey:'pick', answer:'white',
+   explain:{ok:'⚪ WHITE = 🚿 Wash hand basins',bad:'🚿 Wash basins = WHITE!',
+     vis:[{col:'#9CA3AF',eq:'duster',txt:'WHITE cloth → 🚿 Basins'}]}},
+
+  // ─ SAFE / NOT SAFE ─
+  {type:'tf',
+   scene:{type:'combo',items:[{col:'#EF4444',eq:'duster',lbl:'RED cloth'},{arrow:true},{emoji:'🍽️',lbl:'Food surface'}],danger:true},
+   instrKey:'safeornot', answer:false,
+   explain:{ok:'❌ RED on food surface = DANGEROUS',bad:'RED is WC ONLY. Food needs GREEN!',
+     vis:[{col:'#EF4444',eq:'duster',txt:'🔴 RED → 🚽 WC ONLY'},{col:'#22C55E',eq:'duster',txt:'🟢 GREEN → 🍽️ Food'}]}},
+
+  {type:'tf',
+   scene:{type:'combo',items:[{col:'#3B82F6',eq:'bucket',lbl:'BLUE bucket'},{arrow:true},{emoji:'🏢',lbl:'Office'}],danger:false},
+   instrKey:'safeornot', answer:true,
+   explain:{ok:'✅ BLUE + 🏢 Office = CORRECT!',bad:'BLUE IS correct for offices!',
+     vis:[{col:'#3B82F6',eq:'bucket',txt:'🔵 BLUE → 🏢 Office ✅'}]}},
+
+  {type:'tf',
+   scene:{type:'combo',items:[{col:'#22C55E',eq:'mop',lbl:'GREEN mop'},{arrow:true},{emoji:'🚽',lbl:'Toilet'}],danger:true},
+   instrKey:'safeornot', answer:false,
+   explain:{ok:'❌ GREEN mop in toilet = WRONG',bad:'GREEN is food only! 🚽 Toilet = RED!',
+     vis:[{col:'#22C55E',eq:'mop',txt:'🟢 GREEN → 🍽️ Food'},{col:'#EF4444',eq:'mop',txt:'🔴 RED → 🚽 WC'}]}},
+
+  {type:'tf',
+   scene:{type:'combo',items:[{col:'#9CA3AF',eq:'duster',lbl:'WHITE cloth'},{arrow:true},{emoji:'🔪',lbl:'Food Prep'}],danger:false},
+   instrKey:'safeornot', answer:true,
+   explain:{ok:'✅ WHITE + Food Prep = CORRECT!',bad:'WHITE IS correct for food prep!',
+     vis:[{col:'#9CA3AF',eq:'duster',txt:'⚪ WHITE → 🔪 Food Prep ✅'}]}},
+
+  // ─ OK / WRONG ─
+  {type:'mcqvis',
+   scene:{type:'combo',items:[{col:'#EF4444',eq:'bucket',lbl:'RED bucket'},{arrow:true},{emoji:'🍽️',lbl:'Food area'}],danger:true},
+   instrKey:'okwrong',
+   opts:[{icon:'✅',tk:'ok'},{icon:'❌',tk:'wrong'}], answer:1,
+   explain:{ok:'RED bucket in food area = WRONG ❌',bad:'RED is WC ONLY! Food = GREEN.',
+     vis:[{col:'#EF4444',eq:'bucket',txt:'🔴 RED → 🚽 WC only'},{col:'#22C55E',eq:'bucket',txt:'🟢 GREEN → 🍽️ Food'}]}},
+
+  {type:'mcqvis',
+   scene:{type:'combo',items:[{col:'#EAB308',eq:'mop',lbl:'YELLOW mop'},{arrow:true},{emoji:'🏢',lbl:'Office'}],danger:true},
+   instrKey:'okwrong',
+   opts:[{icon:'✅',tk:'ok'},{icon:'❌',tk:'wrong'}], answer:1,
+   explain:{ok:'YELLOW in office = WRONG ❌',bad:'YELLOW = 🏥 Clinical ONLY! Office = BLUE.',
+     vis:[{col:'#EAB308',eq:'mop',txt:'🟡 YELLOW → 🏥 Clinical'},{col:'#3B82F6',eq:'mop',txt:'🔵 BLUE → 🏢 Office'}]}},
+
+  {type:'mcqvis',
+   scene:{type:'combo',items:[{col:'#22C55E',eq:'duster',lbl:'GREEN cloth'},{arrow:true},{emoji:'🍽️',lbl:'Dining'}],danger:false},
+   instrKey:'okwrong',
+   opts:[{icon:'✅',tk:'ok'},{icon:'❌',tk:'wrong'}], answer:0,
+   explain:{ok:'GREEN cloth in dining = CORRECT ✅',bad:'GREEN IS correct for dining areas!',
+     vis:[{col:'#22C55E',eq:'duster',txt:'🟢 GREEN → 🍽️ Dining ✅'}]}},
+
+  {type:'mcqvis',
+   scene:{type:'combo',items:[{col:'#F97316',eq:'duster',lbl:'ORANGE cloth'},{arrow:true},{emoji:'🚽',lbl:'WC'}],danger:true},
+   instrKey:'okwrong',
+   opts:[{icon:'✅',tk:'ok'},{icon:'❌',tk:'wrong'}], answer:1,
+   explain:{ok:'ORANGE in WC = WRONG ❌',bad:'WC = RED only! ORANGE = Bar/Leisure.',
+     vis:[{col:'#F97316',eq:'duster',txt:'🟠 ORANGE → 🍺 Bar'},{col:'#EF4444',eq:'duster',txt:'🔴 RED → 🚽 WC'}]}},
+];
+
+// ══════════════════════════════════════════════════════════
+//  RENDER HELPERS
+// ══════════════════════════════════════════════════════════
+function renderEq(col, eq, size=44){
+  if(eq==='bucket') return svgBucket(col,size);
+  if(eq==='mop')    return svgMop(col,size);
+  return svgDuster(col,size);
+}
+
+function renderScene(q){
+  const s = q.scene;
+  if(s.type==='combo'){
+    let row='';
+    s.items.forEach(it=>{
+      if(it.arrow){
+        row+=`<div class="scene-item"><svg width="36" height="24" viewBox="0 0 36 24" fill="none" xmlns="http://www.w3.org/2000/svg"><line x1="2" y1="12" x2="27" y2="12" stroke="#1E293B" stroke-width="3" stroke-linecap="round"/><path d="M22 5L30 12L22 19" stroke="#1E293B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>`;
+      } else if(it.emoji){
+        row+=`<div class="scene-item"><span style="font-size:52px">${it.emoji}</span><span>${it.lbl}</span></div>`;
+      } else {
+        row+=`<div class="scene-item">${renderEq(it.col,it.eq,52)}<span>${it.lbl}</span></div>`;
+      }
+    });
+    const cls = s.danger ? 'scene-box danger' : 'scene-box safe';
+    const warn = s.danger ? `<div class="wrong-mark">⚠️</div>` : '';
+    return `<div class="${cls}">${warn}<div class="scene-row">${row}</div></div>`;
+  }
+  return `<div class="scene-box">
+    <div class="scene-emoji">${s.emoji}</div>
+    <div class="scene-label">${s.label||''}</div>
+  </div>`;
+}
+
+function buildFbScene(vis){
+  if(!vis||!vis.length) return '';
+  return `<div class="fb-scene">${vis.map(v=>`<div class="fb-scene-item">${renderEq(v.col,v.eq,30)}<span>${v.txt}</span></div>`).join('')}</div>`;
+}
+
+// ══════════════════════════════════════════════════════════
+//  GAME STATE
+// ══════════════════════════════════════════════════════════
+let G = {};
+const TIMER=20, PTS=100, PTS_TIME=5, PTS_STREAK=25;
+const TOTAL_Q = 10;
+
+function shuffle(a){ return [...a].sort(()=>Math.random()-.5); }
+function $(id){ return document.getElementById(id); }
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  $(id).classList.add('active'); $(id).scrollTop=0;
+}
+function toastMsg(msg, type='', d=1800){
+  const el=$('toast');
+  el.textContent=msg;
+  el.className='toast on '+(type||'');
+  setTimeout(()=>el.className='toast',d);
+}
+function streakBadge(n){
+  const b=$('streak-badge');
+  b.innerHTML=`${t('streak')}<br><small style="font-size:11px">+${n*PTS_STREAK} ${t('bonus')}</small>`;
+  b.classList.add('on'); setTimeout(()=>b.classList.remove('on'),1400);
+}
+function updateHud(){
+  $('hud-score').textContent=G.score;
+  $('hud-q').textContent=`Q ${G.cur+1} / ${G.qs.length}`;
+  let h=''; for(let i=0;i<3;i++) h+=`<span class="heart${i>=G.lives?' lost':''}">❤️</span>`;
+  $('hud-lives').innerHTML=h;
+  $('hud-streak').textContent=G.streak>=2?`🔥 ×${G.streak}`:'';
+}
+function startTimer(){
+  if(G.practice) return;
+  clearInterval(G.timer); G.timeLeft=TIMER;
+  const bar=$('timer-bar'); bar.style.width='100%'; bar.classList.remove('warn');
+  G.timer=setInterval(()=>{
+    G.timeLeft--;
+    bar.style.width=(G.timeLeft/TIMER*100)+'%';
+    if(G.timeLeft<=6) bar.classList.add('warn');
+    if(G.timeLeft<=0){ clearInterval(G.timer); timeUp(); }
+  },1000);
+}
+function stopTimer(){ clearInterval(G.timer); }
+
+function startGame(practice=false){
+  G={
+    qs: shuffle(QUESTIONS).slice(0,TOTAL_Q),
+    cur:0, score:0, lives:3, streak:0, maxStreak:0,
+    correct:0, answered:false, timer:null, timeLeft:0,
+    practice:practice===true, review:[],
+    startTime: Date.now()
+  };
+  $('hud').classList.add('on');
+  showScreen('quiz-screen');
+  updateHud(); renderQ();
+}
+function restartGame(){ startGame(G.practice); }
+function goHome(){ stopTimer(); $('hud').classList.remove('on'); showScreen('splash-screen'); }
+
+function renderQ(){
+  G.answered=false;
+  const q=G.qs[G.cur];
+  updateHud(); startTimer();
+  const pills={colourtap:'🎨 Pick Colour',mcqvis:'👀 Look & Decide',tf:'✅ Safe / ❌ Not Safe'};
+  let html=`<div class="anim" style="padding:12px 14px 0">`;
+  html+=`<div class="q-pill">${pills[q.type]||'❓'}</div>`;
+  html+=`<div class="q-num">Q${G.cur+1} / ${G.qs.length}</div>`;
+  html+=renderScene(q);
+  html+=`<div class="q-instruction">${t(q.instrKey)}</div>`;
+
+  if(q.type==='colourtap'){
+    html+=`<div class="ctap-grid">`;
+    COLOURS.forEach(c=>{
+      html+=`<button class="ctap" id="ct-${c.key}" onclick="ansColour('${c.key}')">
+        ${svgBucket(c.hex,36)}
+        <div class="ctap-label">${c.icon} ${c.label}</div>
+      </button>`;
+    });
+    html+=`</div>`;
+  } else if(q.type==='mcqvis'){
+    html+=`<div class="opts">`;
+    q.opts.forEach((o,i)=>{
+      html+=`<button class="opt" id="opt-${i}" onclick="ansMCQ(${i})">
+        <span class="opt-icon">${o.icon}</span>
+        <span class="opt-txt">${t(o.tk)}</span></button>`;
+    });
+    html+=`</div>`;
+  } else if(q.type==='tf'){
+    html+=`<div class="tf-row">
+      <button class="tf-btn tf-t" id="tf-yes" onclick="ansTF(true)"><span class="tf-big">✅</span>${t('safe')}</button>
+      <button class="tf-btn tf-f" id="tf-no"  onclick="ansTF(false)"><span class="tf-big">❌</span>${t('notsafe')}</button>
+    </div>`;
+  }
+  html+=`<div class="fb" id="fb"></div>`;
+  html+=`<button class="btn-next" id="btn-next" onclick="nextQ()">${t('next')}</button>`;
+  html+=`</div>`;
+  $('q-inner').innerHTML=html;
+  $('quiz-screen').scrollTop=0;
+}
+
+function handleAnswer(ok, q){
+  if(G.answered) return;
+  G.answered=true; stopTimer();
+  const fb=$('fb');
+  if(ok){
+    G.correct++; G.streak++;
+    if(G.streak>G.maxStreak) G.maxStreak=G.streak;
+    let pts=PTS;
+    if(!G.practice) pts+=Math.floor(G.timeLeft*PTS_TIME);
+    if(G.streak>=2) pts+=G.streak*PTS_STREAK;
+    G.score+=pts; updateHud();
+    if(G.streak>=3) streakBadge(G.streak);
+    else toastMsg(`${t('c_toast')} +${pts}`,'good');
+    fb.className='fb on ok';
+    fb.innerHTML=`<div class="fb-head ok">✅ ${q.explain.ok}</div><div class="fb-body">${buildFbScene(q.explain.vis)}</div>`;
+  } else {
+    G.streak=0; G.lives--; updateHud();
+    toastMsg(t('w_toast'),'bad');
+    fb.className='fb on bad';
+    fb.innerHTML=`<div class="fb-head bad">❌ ${q.explain.bad}</div><div class="fb-body">${buildFbScene(q.explain.vis)}</div>`;
+    if(G.lives<=0){ setTimeout(endGame,1600); return; }
+  }
+  G.review.push({scene:q.scene.label||q.scene.emoji||'', ok, txt:ok?q.explain.ok:q.explain.bad});
+  const btn=$('btn-next'); btn.classList.add('on');
+  if(G.cur===G.qs.length-1) btn.textContent=t('results');
+}
+
+function ansColour(key){
+  if(G.answered) return;
+  const q=G.qs[G.cur]; const ok=key===q.answer;
+  COLOURS.forEach(c=>{ const b=$('ct-'+c.key);if(b){b.classList.add('disabled');b.disabled=true;} });
+  $('ct-'+key)?.classList.add(ok?'correct':'wrong');
+  if(!ok) $('ct-'+q.answer)?.classList.add('reveal');
+  handleAnswer(ok,q);
+}
+function ansMCQ(i){
+  if(G.answered) return;
+  const q=G.qs[G.cur]; const ok=i===q.answer;
+  q.opts.forEach((_,j)=>{ const b=$('opt-'+j);if(b)b.disabled=true; });
+  $('opt-'+i)?.classList.add(ok?'correct':'wrong');
+  if(!ok) $('opt-'+q.answer)?.classList.add('reveal');
+  handleAnswer(ok,q);
+}
+function ansTF(val){
+  if(G.answered) return;
+  const q=G.qs[G.cur]; const ok=val===q.answer;
+  const ty=$('tf-yes'), tn=$('tf-no');
+  ty.disabled=true; tn.disabled=true;
+  (val?ty:tn).classList.add(ok?'correct':'wrong');
+  if(!ok)(val?tn:ty).classList.add('reveal');
+  handleAnswer(ok,q);
+}
+function timeUp(){
+  if(G.answered) return;
+  G.answered=true;
+  const q=G.qs[G.cur];
+  G.streak=0; G.lives--; updateHud(); toastMsg(t('t_toast'),'time');
+  const fb=$('fb');
+  fb.className='fb on bad';
+  fb.innerHTML=`<div class="fb-head bad">⏰ ${q.explain.bad}</div>${buildFbScene(q.explain.vis)}`;
+  G.review.push({scene:q.scene.label||q.scene.emoji||'', ok:false, txt:q.explain.bad});
+  const btn=$('btn-next'); btn.classList.add('on');
+  if(G.cur===G.qs.length-1) btn.textContent=t('results');
+  if(G.lives<=0) setTimeout(endGame,1600);
+}
+function nextQ(){
+  G.cur++;
+  if(G.cur>=G.qs.length||G.lives<=0){ endGame(); return; }
+  renderQ();
+}
+
+// ══════════════════════════════════════════════════════════
+//  END GAME & RESULTS
+// ══════════════════════════════════════════════════════════
+function endGame(){
+  stopTimer(); $('hud').classList.remove('on');
+
+  const total   = G.review.length;
+  const correct = G.correct;
+  const outOf10 = Math.round((correct / total) * 10);
+  const pct     = total ? Math.round(correct/total*100) : 0;
+  const passed  = outOf10 >= 7;
+  const timeTaken = Math.floor((Date.now() - G.startTime) / 1000);
+  const mm = String(Math.floor(timeTaken/60)).padStart(2,'0');
+  const secStr = String(timeTaken%60).padStart(2,'0');
+  const timeStr = `${mm}:${secStr}`;
+
+  const medals = t('medals');
+  let mi = pct>=90?0:pct>=70?1:pct>=50?2:3;
+
+  $('r-medal').textContent   = medals[mi][0];
+  $('r-name-display').textContent = USER.name;
+  $('r-title').textContent   = medals[mi][1];
+  $('r-sub-txt').textContent = medals[mi][2];
+  $('r-score-num').textContent = outOf10;
+  $('r-score-den').textContent = '/ 10';
+  $('r-score-label').textContent = t('score_label');
+  $('r-score-desc').textContent  = t('pass_desc');
+  $('r-c').textContent = correct; $('r-t').textContent = total; $('r-p').textContent = G.score;
+  $('r-lc').textContent = t('right'); $('r-lt').textContent = t('total'); $('r-lp').textContent = t('pts');
+  $('r-rev-lbl').textContent = t('review');
+  $('btn-again').textContent = t('again'); $('btn-home').textContent = t('home');
+
+  // Pass/Fail badge
+  const badge = $('r-pass-badge');
+  badge.className = 'pass-badge ' + (passed?'pass':'fail');
+  badge.textContent = passed ? t('pass') : t('fail');
+
+  // Score ring
+  setTimeout(()=>$('r-ring').style.setProperty('--pct', pct+'%'), 200);
+
+  // User detail card
+  $('r-user-card').innerHTML = `
+    <div class="user-row"><span class="lbl">👤 Name:</span><span class="val">${USER.name}</span></div>
+    <div class="user-row"><span class="lbl">🪪 ID:</span><span class="val">${USER.id}</span></div>
+    <div class="user-row"><span class="lbl">${t('dept_lbl')}:</span><span class="val">${USER.dept}</span></div>
+    <div class="user-row"><span class="lbl">${t('proj_lbl')}:</span><span class="val">${USER.proj}</span></div>
+    <div class="user-row"><span class="lbl">⏱️ ${t('time_lbl')}:</span><span class="val">${timeStr}</span></div>
+  `;
+
+  // Review list
+  let rh='';
+  G.review.forEach(r=>{
+    rh+=`<div class="rev-item"><span class="rev-icon">${r.ok?'✅':'❌'}</span>
+      <div><strong style="color:var(--slate-700)">${r.scene}</strong><br><span>${r.txt}</span></div></div>`;
+  });
+  $('r-review').innerHTML=rh;
+
+  showScreen('result-screen');
+
+  // ── SUBMIT TO GOOGLE SHEETS ──
+  const payload = {
+    timestamp : new Date().toISOString(),
+    name      : USER.name,
+    id        : USER.id,
+    department: USER.dept,
+    project   : USER.proj,
+    score     : outOf10,
+    out_of    : 10,
+    correct   : correct,
+    total     : total,
+    pass_fail : passed ? 'PASS' : 'FAIL',
+    time_taken: timeStr,
+    language  : LANG,
+  };
+
+  const statusEl = $('submit-status');
+  statusEl.className='submit-status on sending'; statusEl.textContent=t('sending');
+
+  submitToSheets(payload).then(ok=>{
+    if(SHEET_URL === 'YOUR_GOOGLE_APPS_SCRIPT_URL_HERE'){
+      statusEl.className='submit-status on error';
+      statusEl.textContent='ℹ️ Connect Google Sheets to save results automatically.';
+    } else if(ok){
+      statusEl.className='submit-status on sent'; statusEl.textContent=t('sent');
+    } else {
+      statusEl.className='submit-status on error'; statusEl.textContent=t('error');
+    }
+  });
+}
+
+// ── Init ──
+buildColourKey();
+</script>
+
+<!--
+╔══════════════════════════════════════════════════════╗
+║  GOOGLE APPS SCRIPT — paste into script.google.com   ║
+║  Deploy → New Deployment → Web App → Anyone          ║
+╠══════════════════════════════════════════════════════╣
+║                                                      ║
+║  function doPost(e) {                                ║
+║    var sheet = SpreadsheetApp                        ║
+║      .getActiveSpreadsheet()                         ║
+║      .getActiveSheet();                              ║
+║                                                      ║
+║    // Add header row if empty                        ║
+║    if(sheet.getLastRow() === 0){                     ║
+║      sheet.appendRow([                               ║
+║        'Timestamp','Name','EFSIM ID','Department',   ║
+║        'Project','Score','Out Of','Correct','Total', ║
+║        'Pass/Fail','Time Taken','Language'           ║
+║      ]);                                             ║
+║    }                                                 ║
+║                                                      ║
+║    var data = JSON.parse(e.postData.contents);       ║
+║    sheet.appendRow([                                 ║
+║      data.timestamp, data.name, data.id,             ║
+║      data.department, data.project,                  ║
+║      data.score, data.out_of, data.correct,          ║
+║      data.total, data.pass_fail,                     ║
+║      data.time_taken, data.language                  ║
+║    ]);                                               ║
+║                                                      ║
+║    return ContentService                             ║
+║      .createTextOutput('OK')                         ║
+║      .setMimeType(ContentService.MimeType.TEXT);     ║
+║  }                                                   ║
+║                                                      ║
+╚══════════════════════════════════════════════════════╝
+-->
+</body>
+</html>
